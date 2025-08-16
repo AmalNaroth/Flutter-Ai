@@ -182,8 +182,14 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
 
       final ingredientNames = _detectedIngredients.map((e) => e.name).toList();
       debugPrint('Generating recipes for: $ingredientNames');
+
+      if(ingredientNames.isNotEmpty){
+         _generatedRecipes = await _foodService.generateRecipes(ingredientNames);
+      }else{
+        
+      }
       
-      _generatedRecipes = await _foodService.generateRecipes(ingredientNames);
+      
       
       debugPrint('Generated ${_generatedRecipes.length} recipes');
 

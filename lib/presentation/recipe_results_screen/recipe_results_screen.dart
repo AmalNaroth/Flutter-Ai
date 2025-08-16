@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
@@ -61,7 +63,7 @@ class _RecipeResultsScreenState extends State<RecipeResultsScreen> {
       _displayRecipes =
           _generatedRecipes.map((recipe) => recipe.toJson()).toList();
     } else {
-      // Fallback to mock data if no arguments provided
+      /*
       _detectedIngredients = [
         'Tomatoes',
         'Onions',
@@ -71,6 +73,9 @@ class _RecipeResultsScreenState extends State<RecipeResultsScreen> {
         'Mozzarella',
       ];
       _loadFallbackRecipes();
+
+      */
+      log("message");
     }
   }
 
