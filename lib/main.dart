@@ -16,7 +16,7 @@ void main() async {
   };
 
   // Check for Gemini API key
-  const geminiKey = String.fromEnvironment('GEMINI_API_KEY');
+  const geminiKey = "AIzaSyCndObBBXWlxx5TOEjz_rE3XpkyVDSZfTw";
   if (geminiKey.isEmpty) {
     print(
         '⚠️ WARNING: GEMINI_API_KEY not provided. Run with: flutter run --dart-define=GEMINI_API_KEY=your_api_key');

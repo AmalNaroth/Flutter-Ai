@@ -25,6 +25,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
   bool _isProcessing = true;
   bool _showError = false;
   bool _isRetrying = false;
+  bool _hasInitialized = false;
   String _currentStage = 'Analyzing image';
   double _progress = 0.0;
   String _capturedImagePath = '';
@@ -38,8 +39,25 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
   void initState() {
     super.initState();
     _initializeAnimations();
-    _extractImagePath();
-    _startProcessing();
+    // Don't extract image path or start processing here
+    // Move to didChangeDependencies
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    // Only initialize once when dependencies are available
+    if (!_hasInitialized) {
+      _hasInitialized = true;
+      _extractImagePath();
+      // Start processing after the current frame
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _startProcessing();
+        }
+      });
+    }
   }
 
   void _initializeAnimations() {
@@ -61,17 +79,39 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
     final arguments =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     _capturedImagePath = arguments?['imagePath'] ?? '';
+    
+    debugPrint('Extracted image path: $_capturedImagePath');
   }
 
   void _startProcessing() {
+    if (!mounted) return;
+    
     if (_capturedImagePath.isEmpty) {
-      _showError = true;
+      debugPrint('Error: No image path provided');
+      setState(() {
+        _showError = true;
+        _isProcessing = false;
+      });
       return;
     }
+    
+    // Verify file exists
+    final imageFile = File(_capturedImagePath);
+    if (!imageFile.existsSync()) {
+      debugPrint('Error: Image file does not exist at path: $_capturedImagePath');
+      setState(() {
+        _showError = true;
+        _isProcessing = false;
+      });
+      return;
+    }
+    
     _processImageWithGemini();
   }
 
   Future<void> _processImageWithGemini() async {
+    if (!mounted) return;
+
     setState(() {
       _isProcessing = true;
       _showError = false;
@@ -92,10 +132,14 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
       });
 
       final imageFile = File(_capturedImagePath);
+      debugPrint('Starting ingredient detection...');
+      
       final detectedIngredients =
           await _foodService.detectIngredients(imageFile);
 
       if (!mounted) return;
+      
+      debugPrint('Detected ${detectedIngredients.length} ingredients');
 
       setState(() {
         _detectedIngredients = detectedIngredients;
@@ -137,7 +181,11 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
       });
 
       final ingredientNames = _detectedIngredients.map((e) => e.name).toList();
+      debugPrint('Generating recipes for: $ingredientNames');
+      
       _generatedRecipes = await _foodService.generateRecipes(ingredientNames);
+      
+      debugPrint('Generated ${_generatedRecipes.length} recipes');
 
       // Complete processing
       await Future.delayed(const Duration(milliseconds: 800));
@@ -156,8 +204,10 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
       if (!mounted) return;
 
       _navigateToResults();
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('Processing error: $e');
+      debugPrint('Stack trace: $stackTrace');
+      
       if (!mounted) return;
 
       setState(() {
@@ -168,6 +218,8 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
   }
 
   void _navigateToResults() {
+    if (!mounted) return;
+    
     // Pass the generated recipes to the results screen
     Navigator.pushReplacementNamed(
       context,
@@ -180,6 +232,8 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
   }
 
   void _handleRetry() {
+    if (!mounted) return;
+    
     setState(() {
       _isRetrying = true;
     });
@@ -195,6 +249,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
   }
 
   void _handleCancel() {
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -213,6 +268,32 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Show loading if not initialized yet
+    if (!_hasInitialized) {
+      return Scaffold(
+        backgroundColor: Colors.black.withValues(alpha: 0.8),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppTheme.lightTheme.colorScheme.primary,
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                'Initializing...',
+                style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.black.withValues(alpha: 0.8),
       body: SafeArea(
@@ -377,7 +458,9 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
                 ),
                 SizedBox(height: 1.h),
                 Text(
-                  'Unable to analyze the image. Please check your connection and try again.',
+                  _capturedImagePath.isEmpty 
+                      ? 'No image provided for processing.'
+                      : 'Unable to analyze the image. Please check your connection and try again.',
                   textAlign: TextAlign.center,
                   style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                     color: AppTheme.lightTheme.colorScheme.onSurface
@@ -396,7 +479,9 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
                     SizedBox(width: 3.w),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: _isRetrying ? null : _handleRetry,
+                        onPressed: (_isRetrying || _capturedImagePath.isEmpty) 
+                            ? null 
+                            : _handleRetry,
                         child: _isRetrying
                             ? SizedBox(
                                 width: 5.w,

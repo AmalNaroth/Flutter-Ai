@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 class GeminiService {
   static final GeminiService _instance = GeminiService._internal();
   late final Dio _dio;
-  static const String apiKey = String.fromEnvironment('GEMINI_API_KEY');
+  static const String apiKey = "AIzaSyCndObBBXWlxx5TOEjz_rE3XpkyVDSZfTw";
 
   factory GeminiService() {
     return _instance;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../presentation/home_screen/home_screen.dart';
 import '../presentation/recipe_results_screen/recipe_results_screen.dart';
 import '../presentation/splash_screen/splash_screen.dart';
 import '../presentation/recipe_detail_screen/recipe_detail_screen.dart';
@@ -8,6 +9,7 @@ import '../presentation/camera_capture_screen/camera_capture_screen.dart';
 class AppRoutes {
   // TODO: Add your routes here
   static const String initial = '/';
+  static const String home = '/home-screen';
   static const String recipeResults = '/recipe-results-screen';
   static const String splash = '/splash-screen';
   static const String recipeDetail = '/recipe-detail-screen';
@@ -16,6 +18,7 @@ class AppRoutes {
 
   static Map<String, WidgetBuilder> routes = {
     initial: (context) => const SplashScreen(),
+    home: (context) => const HomeScreen(),
     recipeResults: (context) => const RecipeResultsScreen(),
     splash: (context) => const SplashScreen(),
     recipeDetail: (context) => const RecipeDetailScreen(),

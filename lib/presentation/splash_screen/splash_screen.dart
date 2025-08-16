@@ -123,7 +123,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void _navigateToNextScreen() {
-    Navigator.pushReplacementNamed(context, '/camera-capture-screen');
+    Navigator.pushReplacementNamed(context, AppRoutes.home);
   }
 
   @override

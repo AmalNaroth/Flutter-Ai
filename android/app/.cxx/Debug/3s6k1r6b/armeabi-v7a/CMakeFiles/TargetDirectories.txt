@@ -1,0 +1,2 @@
+/Users/amalnaroth/Development/foodscan_recipe/android/app/.cxx/Debug/3s6k1r6b/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/amalnaroth/Development/foodscan_recipe/android/app/.cxx/Debug/3s6k1r6b/armeabi-v7a/CMakeFiles/rebuild_cache.dir

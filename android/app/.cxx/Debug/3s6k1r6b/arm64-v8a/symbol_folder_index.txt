@@ -1,0 +1,1 @@
+/Users/amalnaroth/Development/foodscan_recipe/build/app/intermediates/cxx/Debug/3s6k1r6b/obj/arm64-v8a

@@ -31,6 +31,8 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
   Offset? _focusPoint;
   bool _showFocusIndicator = false;
   final ImagePicker _imagePicker = ImagePicker();
+  bool _isInitializing = false;
+  String _initializationError = '';
 
   @override
   void initState() {
@@ -42,8 +44,13 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _cameraController?.dispose();
+    _disposeController();
     super.dispose();
+  }
+
+  void _disposeController() {
+    _cameraController?.dispose();
+    _cameraController = null;
   }
 
   @override
@@ -55,7 +62,10 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
     }
 
     if (state == AppLifecycleState.inactive) {
-      cameraController.dispose();
+      _disposeController();
+      setState(() {
+        _isCameraInitialized = false;
+      });
     } else if (state == AppLifecycleState.resumed) {
       _initializeCamera();
     }
@@ -63,23 +73,51 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
 
   Future<bool> _requestCameraPermission() async {
     if (kIsWeb) return true;
-    final status = await Permission.camera.request();
-    return status.isGranted;
+    
+    final status = await Permission.camera.status;
+    if (status.isGranted) return true;
+    
+    final result = await Permission.camera.request();
+    return result.isGranted;
   }
 
   Future<void> _initializeCamera() async {
+    if (_isInitializing) return;
+    
+    setState(() {
+      _isInitializing = true;
+      _initializationError = '';
+      _isCameraInitialized = false;
+    });
+
     try {
+      debugPrint('Starting camera initialization...');
+      
       if (!await _requestCameraPermission()) {
+        setState(() {
+          _initializationError = 'Camera permission denied';
+          _isInitializing = false;
+        });
         _showPermissionDialog();
         return;
       }
 
       _cameras = await availableCameras();
+      debugPrint('Available cameras: ${_cameras.length}');
+      
       if (_cameras.isEmpty) {
+        setState(() {
+          _initializationError = 'No cameras available';
+          _isInitializing = false;
+        });
         _showNoCameraDialog();
         return;
       }
 
+      // Dispose existing controller
+      _disposeController();
+
+      // Select camera based on platform
       final camera = kIsWeb
           ? _cameras.firstWhere(
               (c) => c.lensDirection == CameraLensDirection.front,
@@ -90,49 +128,77 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
               orElse: () => _cameras.first,
             );
 
+      debugPrint('Selected camera: ${camera.name}');
+
       _cameraController = CameraController(
         camera,
         kIsWeb ? ResolutionPreset.medium : ResolutionPreset.high,
         enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.jpeg, // Add this for better compatibility
       );
 
+      debugPrint('Initializing camera controller...');
       await _cameraController!.initialize();
+      
+      // Wait a bit for the camera to fully initialize
+      await Future.delayed(const Duration(milliseconds: 100));
+      
+      debugPrint('Camera initialized, applying settings...');
       await _applySettings();
 
-      if (mounted) {
+      if (mounted && _cameraController != null && _cameraController!.value.isInitialized) {
+        debugPrint('Camera initialization successful');
         setState(() {
           _isCameraInitialized = true;
+          _isInitializing = false;
         });
+      } else {
+        throw Exception('Camera failed to initialize properly');
       }
     } catch (e) {
       debugPrint('Camera initialization error: $e');
+      setState(() {
+        _initializationError = e.toString();
+        _isInitializing = false;
+      });
       _showCameraErrorDialog();
     }
   }
 
   Future<void> _applySettings() async {
-    if (_cameraController == null) return;
+    if (_cameraController == null || !_cameraController!.value.isInitialized) return;
 
     try {
+      // Apply settings with error handling
       await _cameraController!.setFocusMode(FocusMode.auto);
+      
       if (!kIsWeb) {
-        await _cameraController!.setFlashMode(FlashMode.auto);
+        await _cameraController!.setFlashMode(FlashMode.off);
+        await _cameraController!.setExposureMode(ExposureMode.auto);
       }
+      
+      debugPrint('Camera settings applied successfully');
     } catch (e) {
       debugPrint('Settings error: $e');
+      // Don't throw here, just log the error
     }
   }
 
   Future<void> _capturePhoto() async {
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
+      _showErrorSnackBar('Camera not ready. Please wait.');
       return;
     }
 
     try {
+      debugPrint('Capturing photo...');
       final XFile photo = await _cameraController!.takePicture();
+      
       setState(() {
         _lastImagePath = photo.path;
       });
+
+      debugPrint('Photo captured: ${photo.path}');
 
       // Navigate to AI processing screen with captured image
       Navigator.pushNamed(
@@ -172,7 +238,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
   }
 
   Future<void> _toggleFlash() async {
-    if (_cameraController == null || kIsWeb) return;
+    if (_cameraController == null || kIsWeb || !_cameraController!.value.isInitialized) return;
 
     try {
       final newFlashMode = _isFlashOn ? FlashMode.off : FlashMode.torch;
@@ -186,30 +252,42 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
   }
 
   Future<void> _flipCamera() async {
-    if (_cameras.length < 2) return;
+    if (_cameras.length < 2 || _isInitializing) return;
 
     try {
+      setState(() {
+        _isInitializing = true;
+      });
+
       final currentCamera = _cameraController!.description;
       final newCamera = _cameras.firstWhere(
         (camera) => camera.lensDirection != currentCamera.lensDirection,
         orElse: () => _cameras.first,
       );
 
-      await _cameraController!.dispose();
+      _disposeController();
+      
       _cameraController = CameraController(
         newCamera,
         kIsWeb ? ResolutionPreset.medium : ResolutionPreset.high,
         enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.jpeg,
       );
 
       await _cameraController!.initialize();
+      await Future.delayed(const Duration(milliseconds: 100));
       await _applySettings();
 
       if (mounted) {
-        setState(() {});
+        setState(() {
+          _isInitializing = false;
+        });
       }
     } catch (e) {
       debugPrint('Camera flip error: $e');
+      setState(() {
+        _isInitializing = false;
+      });
       _showErrorSnackBar('Failed to switch camera.');
     }
   }
@@ -219,7 +297,9 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
       return;
     }
 
-    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    
     final Offset localPoint = renderBox.globalToLocal(details.globalPosition);
 
     setState(() {
@@ -230,8 +310,13 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
     try {
       final double x = localPoint.dx / renderBox.size.width;
       final double y = localPoint.dy / renderBox.size.height;
-      await _cameraController!.setFocusPoint(Offset(x, y));
-      await _cameraController!.setExposurePoint(Offset(x, y));
+      
+      // Clamp values to valid range
+      final clampedX = x.clamp(0.0, 1.0);
+      final clampedY = y.clamp(0.0, 1.0);
+      
+      await _cameraController!.setFocusPoint(Offset(clampedX, clampedY));
+      await _cameraController!.setExposurePoint(Offset(clampedX, clampedY));
 
       // Hide focus indicator after animation
       Future.delayed(const Duration(milliseconds: 800), () {
@@ -307,7 +392,9 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
           style: AppTheme.lightTheme.textTheme.titleLarge,
         ),
         content: Text(
-          'Failed to initialize camera. Please try again.',
+          _initializationError.isNotEmpty 
+            ? 'Camera initialization failed:\n$_initializationError'
+            : 'Failed to initialize camera. Please try again.',
           style: AppTheme.lightTheme.textTheme.bodyMedium,
         ),
         actions: [
@@ -328,6 +415,8 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
   }
 
   void _showErrorSnackBar(String message) {
+    if (!mounted) return;
+    
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -341,6 +430,29 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
     setState(() {
       _showQuickTips = true;
     });
+  }
+
+  Widget _buildCameraPreview() {
+    if (_cameraController == null || !_cameraController!.value.isInitialized) {
+      return const SizedBox.shrink();
+    }
+
+    // Get the screen size and camera aspect ratio
+    final size = MediaQuery.of(context).size;
+    final cameraAspectRatio = _cameraController!.value.aspectRatio;
+    
+    return SizedBox(
+      width: size.width,
+      height: size.height,
+      child: FittedBox(
+        fit: BoxFit.cover,
+        child: SizedBox(
+          width: size.width,
+          height: size.width * cameraAspectRatio,
+          child: CameraPreview(_cameraController!),
+        ),
+      ),
+    );
   }
 
   @override
@@ -358,13 +470,8 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
               },
               child: Stack(
                 children: [
-                  // Camera preview
-                  Positioned.fill(
-                    child: AspectRatio(
-                      aspectRatio: _cameraController!.value.aspectRatio,
-                      child: CameraPreview(_cameraController!),
-                    ),
-                  ),
+                  // Camera preview with proper sizing
+                  _buildCameraPreview(),
 
                   // Top overlay with close and flash buttons
                   Positioned(
@@ -430,11 +537,31 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
                   ),
                   SizedBox(height: 3.h),
                   Text(
-                    'Initializing Camera...',
+                    _initializationError.isNotEmpty 
+                        ? 'Camera Error'
+                        : 'Initializing Camera...',
                     style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,
                     ),
                   ),
+                  if (_initializationError.isNotEmpty) ...[
+                    SizedBox(height: 2.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 5.w),
+                      child: Text(
+                        _initializationError,
+                        textAlign: TextAlign.center,
+                        style: AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 3.h),
+                    ElevatedButton(
+                      onPressed: _initializeCamera,
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ],
               ),
             ),
