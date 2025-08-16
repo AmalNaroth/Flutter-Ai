@@ -8,7 +8,8 @@ import './widgets/nutrition_info_widget.dart';
 import './widgets/recipe_header_widget.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
-  const RecipeDetailScreen({Key? key}) : super(key: key);
+  final Map<String, dynamic> recipe;
+  const RecipeDetailScreen({Key? key, required this.recipe}) : super(key: key);
 
   @override
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();

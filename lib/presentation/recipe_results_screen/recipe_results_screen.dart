@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:foodscan_recipe/presentation/recipe_detail_screen/recipe_detail_screen.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/app_export.dart';
@@ -324,7 +325,12 @@ class _RecipeResultsScreenState extends State<RecipeResultsScreen> {
   }
 
   void _navigateToRecipeDetail(Map<String, dynamic> recipe) {
-    Navigator.pushNamed(context, '/recipe-detail-screen', arguments: recipe);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RecipeDetailScreen(recipe: recipe),
+      ),
+    );
   }
 
   void _navigateToCamera() {

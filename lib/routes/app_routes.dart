@@ -21,7 +21,7 @@ class AppRoutes {
     home: (context) => const HomeScreen(),
     recipeResults: (context) => const RecipeResultsScreen(),
     splash: (context) => const SplashScreen(),
-    recipeDetail: (context) => const RecipeDetailScreen(),
+   // recipeDetail: (context) => const RecipeDetailScreen(recipe: ,),
     aiProcessing: (context) => const AiProcessingScreen(),
     cameraCapture: (context) => const CameraCaptureScreen(),
     // TODO: Add your other routes here

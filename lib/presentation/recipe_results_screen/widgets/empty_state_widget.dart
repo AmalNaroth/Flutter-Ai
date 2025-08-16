@@ -41,7 +41,7 @@ class EmptyStateWidget extends StatelessWidget {
 
             // Title
             Text(
-              'No Recipes Found',
+              'No ingredients detected in this image',
               style: AppTheme.lightTheme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppTheme.lightTheme.colorScheme.onSurface,
