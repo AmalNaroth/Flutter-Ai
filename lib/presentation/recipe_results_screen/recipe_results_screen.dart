@@ -22,6 +22,7 @@ class _RecipeResultsScreenState extends State<RecipeResultsScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = false;
   bool _isLoadingMore = false;
+  bool _argumentsExtracted = false; // Add this flag
   String _currentSort = 'bestMatch';
   Map<String, dynamic> _currentFilters = {};
 
@@ -34,8 +35,18 @@ class _RecipeResultsScreenState extends State<RecipeResultsScreen> {
   @override
   void initState() {
     super.initState();
-    _extractArguments();
     _scrollController.addListener(_onScroll);
+    // Remove _extractArguments() from here
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Extract arguments here instead, and only once
+    if (!_argumentsExtracted) {
+      _extractArguments();
+      _argumentsExtracted = true;
+    }
   }
 
   void _extractArguments() {
