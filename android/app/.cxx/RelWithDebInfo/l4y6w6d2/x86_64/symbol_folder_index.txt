@@ -1,0 +1,1 @@
+/Users/amalnaroth/Development/foodscan_recipe/build/app/intermediates/cxx/RelWithDebInfo/l4y6w6d2/obj/x86_64

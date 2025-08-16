@@ -224,8 +224,9 @@ class _IngredientDetectionWidgetState extends State<IngredientDetectionWidget>
           child: Transform.scale(
             scale: widget.isProcessing ? _pulseAnimation.value : 1.0,
             child: Container(
-              width: width,
-              height: height,
+              width: 60, //width,
+              height: 60, //height,
+              padding: EdgeInsets.symmetric(horizontal: 1),
               decoration: BoxDecoration(
                 border: Border.all(
                   color: AppTheme.lightTheme.colorScheme.primary,
@@ -241,11 +242,14 @@ class _IngredientDetectionWidgetState extends State<IngredientDetectionWidget>
                   ),
                 ],
               ),
-              child: Stack(
+              child: Column(
                 children: [
-                  Positioned(
-                    top: -8,
-                    left: 0,
+                  // Positioned(
+                  //   top: 1,
+                  //   left: 0,
+                  //   child: ,
+                  // ),
+                  Flexible(
                     child: Container(
                       padding: EdgeInsets.symmetric(
                           horizontal: 2.w, vertical: 0.5.h),
@@ -259,31 +263,36 @@ class _IngredientDetectionWidgetState extends State<IngredientDetectionWidget>
                             AppTheme.lightTheme.textTheme.labelSmall?.copyWith(
                           color: AppTheme.lightTheme.colorScheme.onPrimary,
                           fontWeight: FontWeight.w600,
+                          fontSize: 7,
                         ),
                       ),
                     ),
                   ),
+
+                  Spacer(),
                   if (ingredient['confidence'] != null)
-                    Positioned(
-                      bottom: -8,
-                      right: 0,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 1.5.w, vertical: 0.3.h),
-                        decoration: BoxDecoration(
-                          color: AppTheme.lightTheme.colorScheme.secondary,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '${((ingredient['confidence'] as double? ?? 0.0) * 100).toInt()}%',
-                          style: AppTheme.lightTheme.textTheme.labelSmall
-                              ?.copyWith(
-                            color: AppTheme.lightTheme.colorScheme.onSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 1.5.w, vertical: 0.3.h),
+                      decoration: BoxDecoration(
+                        color: AppTheme.lightTheme.colorScheme.secondary,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    ),
+                      child: Text(
+                        '${((ingredient['confidence'] as double? ?? 0.0) * 100).toInt()}%',
+                        style: AppTheme.lightTheme.textTheme.labelSmall
+                            ?.copyWith(
+                                color:
+                                    AppTheme.lightTheme.colorScheme.onSecondary,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 7),
+                      ),
+                    )
+                  // Positioned(
+                  //   bottom: 1,
+                  //   right: 0,
+                  //   child: ,
+                  // ),
                 ],
               ),
             ),

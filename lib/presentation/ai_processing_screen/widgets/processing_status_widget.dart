@@ -134,15 +134,17 @@ class _ProcessingStatusWidgetState extends State<ProcessingStatusWidget>
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildCurrentStageHeader(),
-          SizedBox(height: 3.h),
-          _buildProgressIndicator(),
-          SizedBox(height: 3.h),
-          _buildStagesList(),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildCurrentStageHeader(),
+            SizedBox(height: 3.h),
+            _buildProgressIndicator(),
+            SizedBox(height: 3.h),
+            _buildStagesList(),
+          ],
+        ),
       ),
     );
   }

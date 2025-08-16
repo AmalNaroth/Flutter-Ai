@@ -46,7 +46,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
+
     // Only initialize once when dependencies are available
     if (!_hasInitialized) {
       _hasInitialized = true;
@@ -79,13 +79,13 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
     final arguments =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     _capturedImagePath = arguments?['imagePath'] ?? '';
-    
+
     debugPrint('Extracted image path: $_capturedImagePath');
   }
 
   void _startProcessing() {
     if (!mounted) return;
-    
+
     if (_capturedImagePath.isEmpty) {
       debugPrint('Error: No image path provided');
       setState(() {
@@ -94,18 +94,19 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
       });
       return;
     }
-    
+
     // Verify file exists
     final imageFile = File(_capturedImagePath);
     if (!imageFile.existsSync()) {
-      debugPrint('Error: Image file does not exist at path: $_capturedImagePath');
+      debugPrint(
+          'Error: Image file does not exist at path: $_capturedImagePath');
       setState(() {
         _showError = true;
         _isProcessing = false;
       });
       return;
     }
-    
+
     _processImageWithGemini();
   }
 
@@ -133,12 +134,12 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
 
       final imageFile = File(_capturedImagePath);
       debugPrint('Starting ingredient detection...');
-      
+
       final detectedIngredients =
           await _foodService.detectIngredients(imageFile);
 
       if (!mounted) return;
-      
+
       debugPrint('Detected ${detectedIngredients.length} ingredients');
 
       setState(() {
@@ -183,14 +184,10 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
       final ingredientNames = _detectedIngredients.map((e) => e.name).toList();
       debugPrint('Generating recipes for: $ingredientNames');
 
-      if(ingredientNames.isNotEmpty){
-         _generatedRecipes = await _foodService.generateRecipes(ingredientNames);
-      }else{
-        
-      }
-      
-      
-      
+      if (ingredientNames.isNotEmpty) {
+        _generatedRecipes = await _foodService.generateRecipes(ingredientNames);
+      } else {}
+
       debugPrint('Generated ${_generatedRecipes.length} recipes');
 
       // Complete processing
@@ -213,7 +210,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
     } catch (e, stackTrace) {
       debugPrint('Processing error: $e');
       debugPrint('Stack trace: $stackTrace');
-      
+
       if (!mounted) return;
 
       setState(() {
@@ -225,7 +222,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
 
   void _navigateToResults() {
     if (!mounted) return;
-    
+
     // Pass the generated recipes to the results screen
     Navigator.pushReplacementNamed(
       context,
@@ -239,7 +236,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
 
   void _handleRetry() {
     if (!mounted) return;
-    
+
     setState(() {
       _isRetrying = true;
     });
@@ -321,7 +318,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
       children: [
         SizedBox(height: 8.h),
         Expanded(
-          flex: 3,
+          // flex: 3,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 4.w),
             child: IngredientDetectionWidget(
@@ -339,7 +336,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
         ),
         SizedBox(height: 2.h),
         Expanded(
-          flex: 2,
+          // flex: 2,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 4.w),
             child: ProcessingStatusWidget(
@@ -352,7 +349,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
         SizedBox(height: 2.h),
         if (_discoveredIngredients.isNotEmpty)
           Expanded(
-            flex: 2,
+            // flex: 2,
             child: DiscoveredIngredientsWidget(
               ingredients: _discoveredIngredients,
               isProcessing: _isProcessing,
@@ -464,7 +461,7 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
                 ),
                 SizedBox(height: 1.h),
                 Text(
-                  _capturedImagePath.isEmpty 
+                  _capturedImagePath.isEmpty
                       ? 'No image provided for processing.'
                       : 'Unable to analyze the image. Please check your connection and try again.',
                   textAlign: TextAlign.center,
@@ -485,8 +482,8 @@ class _AiProcessingScreenState extends State<AiProcessingScreen>
                     SizedBox(width: 3.w),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: (_isRetrying || _capturedImagePath.isEmpty) 
-                            ? null 
+                        onPressed: (_isRetrying || _capturedImagePath.isEmpty)
+                            ? null
                             : _handleRetry,
                         child: _isRetrying
                             ? SizedBox(
