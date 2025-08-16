@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 class GeminiService {
   static final GeminiService _instance = GeminiService._internal();
   late final Dio _dio;
-  static const String apiKey = "AIzaSyCndObBBXWlxx5TOEjz_rE3XpkyVDSZfTw";
+  static const String apiKey = "AIzaSyBCGCjG6I0dDWlEE9axT4ZC3BUhYcyNqYE";
 
   factory GeminiService() {
     return _instance;
@@ -24,8 +24,8 @@ class GeminiService {
         headers: {
           'Content-Type': 'application/json',
         },
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
+        connectTimeout: const Duration(seconds: 300),
+        receiveTimeout: const Duration(seconds: 300),
       ),
     );
 

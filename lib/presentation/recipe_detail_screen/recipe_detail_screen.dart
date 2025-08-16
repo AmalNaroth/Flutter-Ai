@@ -8,161 +8,162 @@ import './widgets/nutrition_info_widget.dart';
 import './widgets/recipe_header_widget.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
-  final Map<String, dynamic> recipe;
-  const RecipeDetailScreen({Key? key, required this.recipe}) : super(key: key);
+  final Map<String, dynamic> recipeData;
+  const RecipeDetailScreen({Key? key, required this.recipeData}) : super(key: key);
 
   @override
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
 }
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
+
   bool isCookingMode = false;
-  int servings = 4;
+  // int servings = ;
   bool isFavorite = false;
   ScrollController _scrollController = ScrollController();
 
-  // Mock recipe data
-  final Map<String, dynamic> recipeData = {
-    "id": 1,
-    "title": "Mediterranean Grilled Chicken with Quinoa",
-    "image":
-        "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?fm=jpg&q=60&w=3000",
-    "cookTime": 35,
-    "servings": 4,
-    "difficulty": "Medium",
-    "description":
-        "A healthy and flavorful Mediterranean-inspired dish featuring perfectly grilled chicken breast served over fluffy quinoa with fresh vegetables and herbs.",
-    "calories": 420,
-    "rating": 4.8,
-    "reviews": 127,
-  };
+  // // Mock recipe data
+  // final Map<String, dynamic> recipeData = {
+  //   "id": 1,
+  //   "title": "Mediterranean Grilled Chicken with Quinoa",
+  //   "image":
+  //       "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?fm=jpg&q=60&w=3000",
+  //   "cookTime": 35,
+  //   "servings": 4,
+  //   "difficulty": "Medium",
+  //   "description":
+  //       "A healthy and flavorful Mediterranean-inspired dish featuring perfectly grilled chicken breast served over fluffy quinoa with fresh vegetables and herbs.",
+  //   "calories": 420,
+  //   "rating": 4.8,
+  //   "reviews": 127,
+  // };
 
-  final List<Map<String, dynamic>> ingredients = [
-    {
-      "name": "Chicken breast",
-      "quantity": "4",
-      "unit": "pieces",
-      "note": "boneless, skinless",
-      "substitutions": [
-        "Turkey breast",
-        "Chicken thighs",
-        "Tofu for vegetarian option"
-      ]
-    },
-    {
-      "name": "Quinoa",
-      "quantity": "1.5",
-      "unit": "cups",
-      "substitutions": ["Brown rice", "Couscous", "Bulgur wheat"]
-    },
-    {
-      "name": "Olive oil",
-      "quantity": "3",
-      "unit": "tbsp",
-      "substitutions": ["Avocado oil", "Coconut oil"]
-    },
-    {
-      "name": "Lemon juice",
-      "quantity": "2",
-      "unit": "tbsp",
-      "substitutions": ["Lime juice", "White wine vinegar"]
-    },
-    {
-      "name": "Garlic cloves",
-      "quantity": "3",
-      "unit": "cloves",
-      "note": "minced",
-      "substitutions": ["Garlic powder (1 tsp)", "Shallots"]
-    },
-    {
-      "name": "Cherry tomatoes",
-      "quantity": "2",
-      "unit": "cups",
-      "note": "halved",
-      "substitutions": ["Regular tomatoes", "Sun-dried tomatoes"]
-    },
-    {
-      "name": "Red onion",
-      "quantity": "1",
-      "unit": "medium",
-      "note": "sliced",
-      "substitutions": ["Yellow onion", "Green onions"]
-    },
-    {
-      "name": "Fresh oregano",
-      "quantity": "2",
-      "unit": "tbsp",
-      "substitutions": ["Dried oregano (1 tbsp)", "Fresh thyme"]
-    },
-    {
-      "name": "Feta cheese",
-      "quantity": "1/2",
-      "unit": "cup",
-      "note": "crumbled",
-      "substitutions": ["Goat cheese", "Ricotta cheese"]
-    },
-    {
-      "name": "Cucumber",
-      "quantity": "1",
-      "unit": "large",
-      "note": "diced",
-      "substitutions": ["Zucchini", "Bell peppers"]
-    }
-  ];
+  // final List<Map<String, dynamic>> ingredients = [
+  //   {
+  //     "name": "Chicken breast",
+  //     "quantity": "4",
+  //     "unit": "pieces",
+  //     "note": "boneless, skinless",
+  //     "substitutions": [
+  //       "Turkey breast",
+  //       "Chicken thighs",
+  //       "Tofu for vegetarian option"
+  //     ]
+  //   },
+  //   {
+  //     "name": "Quinoa",
+  //     "quantity": "1.5",
+  //     "unit": "cups",
+  //     "substitutions": ["Brown rice", "Couscous", "Bulgur wheat"]
+  //   },
+  //   {
+  //     "name": "Olive oil",
+  //     "quantity": "3",
+  //     "unit": "tbsp",
+  //     "substitutions": ["Avocado oil", "Coconut oil"]
+  //   },
+  //   {
+  //     "name": "Lemon juice",
+  //     "quantity": "2",
+  //     "unit": "tbsp",
+  //     "substitutions": ["Lime juice", "White wine vinegar"]
+  //   },
+  //   {
+  //     "name": "Garlic cloves",
+  //     "quantity": "3",
+  //     "unit": "cloves",
+  //     "note": "minced",
+  //     "substitutions": ["Garlic powder (1 tsp)", "Shallots"]
+  //   },
+  //   {
+  //     "name": "Cherry tomatoes",
+  //     "quantity": "2",
+  //     "unit": "cups",
+  //     "note": "halved",
+  //     "substitutions": ["Regular tomatoes", "Sun-dried tomatoes"]
+  //   },
+  //   {
+  //     "name": "Red onion",
+  //     "quantity": "1",
+  //     "unit": "medium",
+  //     "note": "sliced",
+  //     "substitutions": ["Yellow onion", "Green onions"]
+  //   },
+  //   {
+  //     "name": "Fresh oregano",
+  //     "quantity": "2",
+  //     "unit": "tbsp",
+  //     "substitutions": ["Dried oregano (1 tbsp)", "Fresh thyme"]
+  //   },
+  //   {
+  //     "name": "Feta cheese",
+  //     "quantity": "1/2",
+  //     "unit": "cup",
+  //     "note": "crumbled",
+  //     "substitutions": ["Goat cheese", "Ricotta cheese"]
+  //   },
+  //   {
+  //     "name": "Cucumber",
+  //     "quantity": "1",
+  //     "unit": "large",
+  //     "note": "diced",
+  //     "substitutions": ["Zucchini", "Bell peppers"]
+  //   }
+  // ];
 
-  final List<Map<String, dynamic>> instructions = [
-    {
-      "instruction":
-          "Rinse quinoa under cold water until water runs clear. In a medium saucepan, bring 3 cups of water to boil. Add quinoa, reduce heat to low, cover and simmer for 15 minutes until water is absorbed.",
-      "timer": 15
-    },
-    {
-      "instruction":
-          "While quinoa cooks, season chicken breasts with salt, pepper, and 1 tablespoon of olive oil. Let marinate for 10 minutes at room temperature.",
-      "timer": 10
-    },
-    {
-      "instruction":
-          "Heat a grill pan or outdoor grill to medium-high heat. Grill chicken for 6-7 minutes per side until internal temperature reaches 165°F (74°C).",
-      "timer": 14
-    },
-    {
-      "instruction":
-          "In a large bowl, whisk together remaining olive oil, lemon juice, minced garlic, and oregano to make the dressing.",
-    },
-    {
-      "instruction":
-          "Add cooked quinoa, cherry tomatoes, red onion, and cucumber to the bowl with dressing. Toss gently to combine.",
-    },
-    {
-      "instruction":
-          "Let grilled chicken rest for 5 minutes, then slice into strips. Arrange over the quinoa mixture and top with crumbled feta cheese.",
-      "timer": 5
-    },
-    {
-      "instruction":
-          "Serve immediately while chicken is still warm. Garnish with additional fresh oregano and a lemon wedge if desired.",
-    }
-  ];
+  // final List<Map<String, dynamic>> instructions = [
+  //   {
+  //     "instruction":
+  //         "Rinse quinoa under cold water until water runs clear. In a medium saucepan, bring 3 cups of water to boil. Add quinoa, reduce heat to low, cover and simmer for 15 minutes until water is absorbed.",
+  //     "timer": 15
+  //   },
+  //   {
+  //     "instruction":
+  //         "While quinoa cooks, season chicken breasts with salt, pepper, and 1 tablespoon of olive oil. Let marinate for 10 minutes at room temperature.",
+  //     "timer": 10
+  //   },
+  //   {
+  //     "instruction":
+  //         "Heat a grill pan or outdoor grill to medium-high heat. Grill chicken for 6-7 minutes per side until internal temperature reaches 165°F (74°C).",
+  //     "timer": 14
+  //   },
+  //   {
+  //     "instruction":
+  //         "In a large bowl, whisk together remaining olive oil, lemon juice, minced garlic, and oregano to make the dressing.",
+  //   },
+  //   {
+  //     "instruction":
+  //         "Add cooked quinoa, cherry tomatoes, red onion, and cucumber to the bowl with dressing. Toss gently to combine.",
+  //   },
+  //   {
+  //     "instruction":
+  //         "Let grilled chicken rest for 5 minutes, then slice into strips. Arrange over the quinoa mixture and top with crumbled feta cheese.",
+  //     "timer": 5
+  //   },
+  //   {
+  //     "instruction":
+  //         "Serve immediately while chicken is still warm. Garnish with additional fresh oregano and a lemon wedge if desired.",
+  //   }
+  // ];
 
-  final Map<String, dynamic> nutritionData = {
-    "calories": 420,
-    "protein": 35,
-    "carbs": 42,
-    "fat": 14,
-    "fiber": 6,
-    "sugar": 8,
-    "sodium": 380,
-    "cholesterol": 85,
-    "vitaminC": 25,
-    "iron": 4,
-    "calcium": 150,
-    "potassium": 650,
-    "isLowCalorie": false,
-    "isHighProtein": true,
-    "isLowSodium": true,
-    "isGlutenFree": true,
-  };
+  // final Map<String, dynamic> nutritionData = {
+  //   "calories": 420,
+  //   "protein": 35,
+  //   "carbs": 42,
+  //   "fat": 14,
+  //   "fiber": 6,
+  //   "sugar": 8,
+  //   "sodium": 380,
+  //   "cholesterol": 85,
+  //   "vitaminC": 25,
+  //   "iron": 4,
+  //   "calcium": 150,
+  //   "potassium": 650,
+  //   "isLowCalorie": false,
+  //   "isHighProtein": true,
+  //   "isLowSodium": true,
+  //   "isGlutenFree": true,
+  // };
 
   void _shareRecipe() {
     // Share functionality would be implemented here
@@ -224,7 +225,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               // Recipe Header
               SliverToBoxAdapter(
                 child: RecipeHeaderWidget(
-                  recipe: recipeData,
+                  recipe: widget.recipeData,
                   onBack: () => Navigator.pop(context),
                   onShare: _shareRecipe,
                   onSave: _toggleFavorite,
@@ -247,7 +248,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                           ),
                           SizedBox(width: 1.w),
                           Text(
-                            "${recipeData["rating"]} (${recipeData["reviews"]} reviews)",
+                            "${widget.recipeData["rating"]} (${widget.recipeData["reviews"]} reviews)",
                             style: AppTheme.lightTheme.textTheme.bodyMedium
                                 ?.copyWith(
                               color: AppTheme
@@ -258,7 +259,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        recipeData["description"] ?? "",
+                        widget.recipeData["description"] ?? "",
                         style:
                             AppTheme.lightTheme.textTheme.bodyMedium?.copyWith(
                           height: 1.5,
@@ -272,11 +273,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               // Ingredients Section
               SliverToBoxAdapter(
                 child: IngredientListWidget(
-                  ingredients: ingredients,
-                  servings: servings,
+                  ingredients: widget.recipeData["ingredients"],
+                  servings: widget.recipeData["servings"],
                   onServingsChanged: (newServings) {
                     setState(() {
-                      servings = newServings;
+                      //servings = newServings;
                     });
                   },
                 ),
@@ -285,7 +286,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               // Instructions Section
               SliverToBoxAdapter(
                 child: CookingInstructionsWidget(
-                  instructions: instructions,
+                  instructions: widget.recipeData["instructions"],
                   isCookingMode: isCookingMode,
                   onCookingModeChanged: (isActive) {
                     setState(() {
@@ -298,7 +299,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               // Nutrition Section
               SliverToBoxAdapter(
                 child: NutritionInfoWidget(
-                  nutritionData: nutritionData,
+                  nutritionData: widget.recipeData["nutrition"],
                 ),
               ),
 

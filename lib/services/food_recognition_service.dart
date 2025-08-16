@@ -1,7 +1,6 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 
 import './gemini_client.dart';
 import './gemini_service.dart';
@@ -60,7 +59,7 @@ Focus on ingredients that can be used for cooking recipes.
 
       return _parseIngredientResponse(response.text);
     } catch (e) {
-      debugPrint('Ingredient detection error: $e');
+      log('Ingredient detection error: $e');
       // Return fallback data in case of API failure
       return _getFallbackIngredients();
     }
@@ -70,6 +69,7 @@ Focus on ingredients that can be used for cooking recipes.
     try {
       final ingredientList = ingredients.join(', ');
       final prompt = '''
+
 Generate 6 diverse recipes using these ingredients: $ingredientList
 
 Return the results in strict JSON format:
@@ -133,7 +133,7 @@ Requirements:
 
       return _parseRecipeResponse(response.text);
     } catch (e) {
-      debugPrint('Recipe generation error: $e');
+      log('Recipe generation error: $e');
       // Return fallback recipes in case of API failure
       return _getFallbackRecipes(ingredients);
     }
@@ -157,7 +157,7 @@ Requirements:
           .map((item) => DetectedIngredient.fromJson(item))
           .toList();
     } catch (e) {
-      debugPrint('Failed to parse ingredient response: $e');
+      log('Failed to parse ingredient response: $e');
       return _getFallbackIngredients();
     }
   }
@@ -178,7 +178,7 @@ Requirements:
 
       return recipesList.map((item) => Recipe.fromJson(item)).toList();
     } catch (e) {
-      debugPrint('Failed to parse recipe response: $e');
+      log('Failed to parse recipe response: $e');
       return _getFallbackRecipes([]);
     }
   }

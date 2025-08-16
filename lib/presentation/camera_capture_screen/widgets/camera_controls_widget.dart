@@ -181,28 +181,28 @@ class _CameraControlsWidgetState extends State<CameraControlsWidget>
               ),
 
               // Camera flip button
-              GestureDetector(
-                onTap: widget.onFlipCamera,
-                child: Container(
-                  width: 15.w,
-                  height: 15.w,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Center(
-                    child: CustomIconWidget(
-                      iconName: 'flip_camera_ios',
-                      color: Colors.white,
-                      size: 8.w,
-                    ),
-                  ),
-                ),
-              ),
+              // GestureDetector(
+              //   onTap: widget.onFlipCamera,
+              //   child: Container(
+              //     width: 15.w,
+              //     height: 15.w,
+              //     decoration: BoxDecoration(
+              //       color: Colors.white.withValues(alpha: 0.2),
+              //       borderRadius: BorderRadius.circular(12),
+              //       border: Border.all(
+              //         color: Colors.white.withValues(alpha: 0.3),
+              //         width: 1,
+              //       ),
+              //     ),
+              //     child: Center(
+              //       child: CustomIconWidget(
+              //         iconName: 'flip_camera_ios',
+              //         color: Colors.white,
+              //         size: 8.w,
+              //       ),
+              //     ),
+              //   ),
+              // ),
             ],
           ),
         ),

@@ -325,10 +325,11 @@ class _RecipeResultsScreenState extends State<RecipeResultsScreen> {
   }
 
   void _navigateToRecipeDetail(Map<String, dynamic> recipe) {
+    print(recipe);
     Navigator.push(
-      context,
+    context,
       MaterialPageRoute(
-        builder: (context) => RecipeDetailScreen(recipe: recipe),
+        builder: (context) => RecipeDetailScreen(recipeData: recipe),
       ),
     );
   }
@@ -365,14 +366,14 @@ class _RecipeResultsScreenState extends State<RecipeResultsScreen> {
             currentSort: _currentSort,
             onSortChanged: _onSortChanged,
           ),
-          IconButton(
-            onPressed: () => _showSnackBar('Recipe shared!'),
-            icon: CustomIconWidget(
-              iconName: 'share',
-              color: AppTheme.lightTheme.colorScheme.onSurface,
-              size: 24,
-            ),
-          ),
+          // IconButton(
+          //   onPressed: () => _showSnackBar('Recipe shared!'),
+          //   icon: CustomIconWidget(
+          //     iconName: 'share',
+          //     color: AppTheme.lightTheme.colorScheme.onSurface,
+          //     size: 24,
+          //   ),
+          //),
         ],
         elevation: 0,
         backgroundColor: AppTheme.lightTheme.scaffoldBackgroundColor,
